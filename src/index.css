@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand colours */
+  --color-vendora-purple: #5425B5;
+  --color-vendora-orange: #FF8A35;
+
+  /* Background colours */
+  --color-vendora-bg: #F8F9FC;
+  --color-vendora-white: #FFFFFF;
+
+  /* Text colours */
+  --color-vendora-dark: #202124;
+  --color-vendora-muted: #737782;
+
+  /* Border colours */
+  --color-vendora-border: #E8EAF0;
+
+  /* Typography */
+  --font-sans: "Inter", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background-color: #F8F9FC;
+  color: #202124;
+  font-family: "Inter", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
