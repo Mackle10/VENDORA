@@ -4,10 +4,17 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './index.css'
 
+import { WishlistProvider } from './context/WishlistContext'
+import { AuthProvider } from './context/AuthContext'
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <WishlistProvider>
+          <App />
+        </WishlistProvider>
+      </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>
 )

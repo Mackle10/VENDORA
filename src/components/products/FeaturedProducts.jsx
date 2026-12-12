@@ -1,49 +1,8 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import ProductCard from './ProductCard'
+import products from '../../data/products'
 
-const sampleProducts = [
-  {
-    id: 1,
-    name: 'iPhone 13 Pro - 256GB',
-    price: 1850000,
-    category: 'Electronics',
-    condition: 'Used',
-    location: 'Kampala',
-    seller: 'Verified Seller',
-    image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600',
-  },
-  {
-    id: 2,
-    name: 'Nike Air Max Sneakers',
-    price: 180000,
-    category: 'Fashion',
-    condition: 'New',
-    location: 'Wandegeya',
-    seller: 'Verified Seller',
-    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600',
-  },
-  {
-    id: 3,
-    name: 'Modern Living Room Sofa',
-    price: 950000,
-    category: 'Furniture',
-    condition: 'New',
-    location: 'Ntinda',
-    seller: 'Verified Seller',
-    image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600',
-  },
-  {
-    id: 4,
-    name: 'MacBook Air M2',
-    price: 3200000,
-    category: 'Electronics',
-    condition: 'Used',
-    location: 'Kampala',
-    seller: 'Verified Seller',
-    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600',
-  },
-]
 
 function FeaturedProducts() {
   return (
@@ -75,11 +34,11 @@ function FeaturedProducts() {
         </div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {sampleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+  {products.slice(0, 4).map((product) => (
+    <ProductCard key={product.id} product={product} />
+  ))}
+</div>
 
       </div>
     </section>

@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
 import {
   Search,
   ShoppingBag,
@@ -7,6 +8,16 @@ import {
 } from 'lucide-react'
 
 function Navbar() {
+  const [search, setSearch] = useState('')
+const navigate = useNavigate()
+
+const handleSearch = (e) => {
+  e.preventDefault()
+
+  if (!search.trim()) return
+
+  navigate(`/products?search=${encodeURIComponent(search.trim())}`)
+}
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-vendora-border">
 
@@ -28,33 +39,42 @@ function Navbar() {
           </Link>
 
           {/* Search Bar */}
-          <div className="hidden md:flex flex-1 max-w-xl">
+<form
+  onSubmit={handleSearch}
+  className="hidden md:flex flex-1 max-w-xl"
+>
+  <div className="flex items-center w-full bg-vendora-bg border border-vendora-border rounded-xl px-4">
 
-            <div className="flex items-center w-full bg-vendora-bg border border-vendora-border rounded-xl px-4">
+    <Search size={20} className="text-vendora-muted" />
 
-              <Search size={20} className="text-vendora-muted" />
+    <input
+      type="text"
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      placeholder="Search for products, brands and more..."
+      className="w-full bg-transparent px-3 py-3 outline-none text-sm"
+    />
 
-              <input
-                type="text"
-                placeholder="Search for products, brands and more..."
-                className="w-full bg-transparent px-3 py-3 outline-none text-sm"
-              />
+    <button
+      type="submit"
+      className="bg-vendora-purple text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-purple-800 transition"
+    >
+      Search
+    </button>
 
-              <button className="bg-vendora-purple text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-purple-800 transition">
-                Search
-              </button>
-
-            </div>
-
-          </div>
+  </div>
+</form>
 
           {/* Navigation Actions */}
           <div className="flex items-center gap-5">
 
-            <button className="hidden sm:flex items-center gap-2 text-vendora-muted hover:text-vendora-purple">
-              <Heart size={20} />
-              <span className="text-sm">Wishlist</span>
-            </button>
+            <Link
+  to="/wishlist"
+  className="hidden sm:flex items-center gap-2 text-vendora-muted hover:text-vendora-purple"
+>
+  <Heart size={20} />
+  <span className="text-sm">Wishlist</span>
+</Link>
 
             <Link
               to="/login"

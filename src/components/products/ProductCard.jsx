@@ -1,6 +1,19 @@
 import { MapPin, Heart, BadgeCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useWishlist } from '../../context/WishlistContext'
 
 function ProductCard({ product }) {
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist()
+
+const saved = isInWishlist(product.id)
+
+const handleWishlist = () => {
+  if (saved) {
+    removeFromWishlist(product.id)
+  } else {
+    addToWishlist(product)
+  }
+}
   return (
     <div className="group bg-white border border-vendora-border rounded-2xl overflow-hidden hover:shadow-lg transition-all">
 
@@ -18,9 +31,19 @@ function ProductCard({ product }) {
         </span>
 
         {/* Wishlist */}
-        <button className="absolute top-3 right-3 bg-white p-2 rounded-full shadow-sm hover:text-red-500">
-          <Heart size={18} />
-        </button>
+        <button
+  type="button"
+  onClick={handleWishlist}
+  className={`absolute top-3 right-3 bg-white p-2 rounded-full shadow-sm transition ${
+    saved ? 'text-red-500' : 'text-vendora-muted hover:text-red-500'
+  }`}
+  aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+>
+  <Heart
+    size={18}
+    fill={saved ? 'currentColor' : 'none'}
+  />
+</button>
       </div>
 
       {/* Product Information */}
@@ -44,9 +67,20 @@ function ProductCard({ product }) {
           </div>
 
           <div className="flex items-center gap-1 text-xs text-green-600">
-            <BadgeCheck size={15} />
-            {product.seller}
-          </div>
+  <BadgeCheck size={15} />
+
+  {product.sellerId ? (
+    <Link
+      to={`/seller/${product.sellerId}`}
+      onClick={(e) => e.stopPropagation()}
+      className="hover:underline"
+    >
+      {product.seller}
+    </Link>
+  ) : (
+    <span>{product.seller}</span>
+  )}
+</div>
         </div>
       </div>
     </div>
