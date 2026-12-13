@@ -1,18 +1,33 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Search, SlidersHorizontal } from 'lucide-react'
+import { Search, SlidersHorizontal, ArrowUpDown } from 'lucide-react'
 import Navbar from '../../components/layout/Navbar'
 import CategoryNav from '../../components/layout/CategoryNav'
 import Footer from '../../components/layout/Footer'
 import ProductCard from '../../components/products/ProductCard'
 import products from '../../data/products'
 
+const categories = [
+  'All Categories',
+  'Electronics',
+  'Fashion',
+  'Vehicles',
+  'Property',
+  'Furniture',
+  'Sports',
+  'Services',
+]
 
 function ProductsPage() {
   const [searchParams] = useSearchParams()
-const [search, setSearch] = useState(searchParams.get('search') || '')
-  const [category, setCategory] = useState('All')
+
+  const [search, setSearch] = useState(
+    searchParams.get('search') || ''
+  )
+
+  const [category, setCategory] = useState('All Categories')
   const [condition, setCondition] = useState('All')
+  const [maxPrice, setMaxPrice] = useState('')
   const [sort, setSort] = useState('newest')
 
   const filteredProducts = products
@@ -23,137 +38,246 @@ const [search, setSearch] = useState(searchParams.get('search') || '')
         product.location.toLowerCase().includes(search.toLowerCase())
 
       const matchesCategory =
-        category === 'All' || product.category === category
+        category === 'All Categories' ||
+        product.category === category
 
       const matchesCondition =
-        condition === 'All' || product.condition === condition
+        condition === 'All' ||
+        product.condition === condition
 
-      return matchesSearch && matchesCategory && matchesCondition
+      const matchesPrice =
+        maxPrice === '' ||
+        product.price <= Number(maxPrice)
+
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesCondition &&
+        matchesPrice
+      )
     })
     .sort((a, b) => {
-      if (sort === 'price-low') return a.price - b.price
-      if (sort === 'price-high') return b.price - a.price
+      if (sort === 'low') return a.price - b.price
+      if (sort === 'high') return b.price - a.price
+
       return b.id - a.id
     })
+
+  const clearFilters = () => {
+    setSearch('')
+    setCategory('All Categories')
+    setCondition('All')
+    setMaxPrice('')
+    setSort('newest')
+  }
 
   return (
     <div className="min-h-screen">
       <Navbar />
       <CategoryNav />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="max-w-7xl mx-auto px-6 py-10">
 
+        {/* Page Heading */}
         <div className="mb-8">
           <p className="text-sm font-semibold text-vendora-purple mb-2">
-            THE MARKETPLACE
+            EXPLORE VENDORA
           </p>
 
-          <h1 className="text-3xl font-bold text-vendora-dark">
-            Explore Products
+          <h1 className="text-3xl sm:text-4xl font-bold text-vendora-dark">
+            Discover Products
           </h1>
 
           <p className="text-vendora-muted mt-2">
-            Discover great products from sellers across Uganda.
+            Find great products from sellers across Uganda.
           </p>
         </div>
 
-        {/* Search and Filters */}
-        <div className="bg-white border border-vendora-border rounded-2xl p-5 mb-8">
+        {/* Search Bar */}
+        <div className="bg-white border border-vendora-border rounded-2xl p-4 mb-8">
+          <div className="flex items-center gap-3">
+            <Search className="text-vendora-muted" size={22} />
 
-          <div className="flex flex-col lg:flex-row gap-4">
+            <input
+              type="text"
+              placeholder="Search products, categories or locations..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="flex-1 outline-none text-vendora-dark"
+            />
+          </div>
+        </div>
 
-            <div className="relative flex-1">
-              <Search
-                size={20}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-vendora-muted"
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+          {/* Filters Sidebar */}
+          <aside className="bg-white border border-vendora-border rounded-2xl p-6 h-fit">
+
+            <div className="flex items-center gap-2 mb-6">
+              <SlidersHorizontal
+                size={19}
+                className="text-vendora-purple"
               />
+
+              <h2 className="font-bold text-lg text-vendora-dark">
+                Filters
+              </h2>
+            </div>
+
+            {/* Category Filter */}
+            <div className="mb-7">
+              <h3 className="font-semibold text-vendora-dark mb-4">
+                Category
+              </h3>
+
+              <div className="space-y-3">
+                {categories.map((item) => (
+                  <label
+                    key={item}
+                    className="flex items-center gap-3 text-sm text-vendora-muted cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="category"
+                      checked={category === item}
+                      onChange={() => setCategory(item)}
+                      className="accent-vendora-purple"
+                    />
+
+                    {item}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <hr className="border-vendora-border mb-7" />
+
+            {/* Condition Filter */}
+            <div className="mb-7">
+              <h3 className="font-semibold text-vendora-dark mb-4">
+                Product Condition
+              </h3>
+
+              <div className="space-y-3">
+                {['All', 'New', 'Used'].map((item) => (
+                  <label
+                    key={item}
+                    className="flex items-center gap-3 text-sm text-vendora-muted cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="condition"
+                      checked={condition === item}
+                      onChange={() => setCondition(item)}
+                      className="accent-vendora-purple"
+                    />
+
+                    {item === 'All' ? 'All Conditions' : item}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <hr className="border-vendora-border mb-7" />
+
+            {/* Maximum Price */}
+            <div>
+              <h3 className="font-semibold text-vendora-dark mb-4">
+                Maximum Price (UGX)
+              </h3>
 
               <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search products, categories or locations..."
-                className="w-full pl-12 pr-4 py-3 border border-vendora-border rounded-xl outline-none focus:border-vendora-purple"
+                type="number"
+                min="0"
+                placeholder="Enter maximum price"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+                className="w-full border border-vendora-border rounded-xl px-4 py-3 text-sm outline-none focus:border-vendora-purple"
               />
             </div>
 
-            <div className="flex items-center gap-2 text-vendora-muted">
-              <SlidersHorizontal size={20} />
-              <span className="text-sm font-medium">Filters</span>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="w-full mt-7 border border-vendora-border rounded-xl py-3 text-sm font-semibold text-vendora-purple hover:bg-purple-50 transition"
+            >
+              Clear All Filters
+            </button>
+
+          </aside>
+
+          {/* Products Area */}
+          <div className="lg:col-span-3">
+
+            {/* Results Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+
+              <p className="text-sm text-vendora-muted">
+                Showing{' '}
+                <strong className="text-vendora-dark">
+                  {filteredProducts.length}
+                </strong>{' '}
+                products
+              </p>
+
+              <div className="flex items-center gap-3">
+                <ArrowUpDown
+                  size={18}
+                  className="text-vendora-muted"
+                />
+
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                  className="border border-vendora-border rounded-xl px-4 py-2.5 text-sm bg-white outline-none"
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="low">Price: Low to High</option>
+                  <option value="high">Price: High to Low</option>
+                </select>
+              </div>
+
             </div>
 
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="border border-vendora-border rounded-xl px-4 py-3 outline-none"
-            >
-              <option value="All">All Categories</option>
-              <option value="Electronics">Electronics</option>
-              <option value="Fashion">Fashion</option>
-              <option value="Furniture">Furniture</option>
-            </select>
+            {/* Product Grid */}
+            {filteredProducts.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                {filteredProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="bg-white border border-vendora-border rounded-2xl p-12 text-center">
 
-            <select
-              value={condition}
-              onChange={(e) => setCondition(e.target.value)}
-              className="border border-vendora-border rounded-xl px-4 py-3 outline-none"
-            >
-              <option value="All">All Conditions</option>
-              <option value="New">New</option>
-              <option value="Used">Used</option>
-            </select>
+                <Search
+                  size={40}
+                  className="mx-auto text-vendora-muted mb-4"
+                />
 
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              className="border border-vendora-border rounded-xl px-4 py-3 outline-none"
-            >
-              <option value="newest">Newest First</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-            </select>
+                <h3 className="text-xl font-bold text-vendora-dark">
+                  No products found
+                </h3>
+
+                <p className="text-vendora-muted mt-2">
+                  Try changing your search or filters.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-5 bg-vendora-purple text-white px-6 py-3 rounded-xl"
+                >
+                  Clear Filters
+                </button>
+
+              </div>
+            )}
 
           </div>
         </div>
-
-        {/* Results */}
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="font-semibold text-vendora-dark">
-            {filteredProducts.length} Products Found
-          </h2>
-        </div>
-
-        {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-20 bg-white rounded-2xl border border-vendora-border">
-            <Search size={40} className="mx-auto text-vendora-muted mb-4" />
-
-            <h3 className="text-xl font-semibold text-vendora-dark">
-              No products found
-            </h3>
-
-            <p className="text-vendora-muted mt-2">
-              Try changing your search or filters.
-            </p>
-
-            <button
-              onClick={() => {
-                setSearch('')
-                setCategory('All')
-                setCondition('All')
-                setSort('newest')
-              }}
-              className="mt-5 bg-vendora-purple text-white px-6 py-3 rounded-xl"
-            >
-              Clear Filters
-            </button>
-          </div>
-        )}
 
       </main>
 

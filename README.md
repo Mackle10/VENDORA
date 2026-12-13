@@ -1,21 +1,48 @@
-<<<<<<< HEAD
-# React + Vite
+# Vendora
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Discover. Connect. Trade.**
 
-Currently, two official plugins are available:
+Vendora is a modern online marketplace connecting buyers and sellers across Uganda.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## About
 
-## React Compiler
+Vendora provides a platform where individuals and businesses can list products, discover items, and connect with potential buyers.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Technology Stack
 
-## Expanding the ESLint configuration
+- React
+- Vite
+- Tailwind CSS
+- Firebase Authentication
+- Cloud Firestore
+- React Router
+- Lucide React
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-=======
-# VENDORA
-A marketplace website with frontend and backend
->>>>>>> bf8f21d (Initial commit)
+## User Roles
+
+- **Customers:** Browse products, search listings, and save favourites.
+- **Individual Sellers:** Create listings and manage products.
+- **Business Sellers:** Showcase and manage business products.
+- **Administrators:** Manage and oversee the marketplace.
+
+## Getting Started
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+## Project Status
+
+Vendora is under active development.
+
+---
+
+**Vendora — Discover. Connect. Trade.**
