@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import ProductCard from '../../components/products/ProductCard'
 import products from '../../data/products'
@@ -16,17 +16,113 @@ import Navbar from '../../components/layout/Navbar'
 import CategoryNav from '../../components/layout/CategoryNav'
 import Footer from '../../components/layout/Footer'
 import { useWishlist } from '../../context/WishlistContext'
+import {
+  getProductById,
+  getAllProducts
+} from '../../services/productService'
 
 function ProductDetailsPage() {
-  const { id } = useParams()
-  const [selectedImage, setSelectedImage] = useState(0)
+const { id } = useParams()
+
+const [selectedImage, setSelectedImage] = useState(0)
+const [product, setProduct] = useState(
+  products.find((item) => String(item.id) === String(id)) || null
+)
+const [relatedProducts, setRelatedProducts] = useState([])
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState('')
+
+useEffect(() => {
+  let isMounted = true
+
+  const fetchProduct = async () => {
+    try {
+      const firestoreProduct = await getProductById(id)
+
+      if (!isMounted) return
+
+      const currentProduct =
+        firestoreProduct ||
+        products.find((item) => String(item.id) === String(id)) ||
+        null
+
+      setProduct(currentProduct)
+
+      if (currentProduct) {
+        const firestoreProducts = await getAllProducts()
+
+        if (!isMounted) return
+
+        const related = firestoreProducts
+          .filter(
+            (item) =>
+              item.category === currentProduct.category &&
+              String(item.id) !== String(currentProduct.id)
+          )
+          .slice(0, 4)
+
+        setRelatedProducts(
+          related.length > 0
+            ? related
+            : products
+                .filter(
+                  (item) =>
+                    item.category === currentProduct.category &&
+                    String(item.id) !== String(currentProduct.id)
+                )
+                .slice(0, 4)
+        )
+      }
+    } catch (err) {
+      console.error('Error loading product:', err)
+
+      if (!isMounted) return
+
+      const fallbackProduct = products.find(
+        (item) => String(item.id) === String(id)
+      ) || null
+
+      setProduct(fallbackProduct)
+      setError('Unable to load the latest product information.')
+
+      if (fallbackProduct) {
+        setRelatedProducts(
+          products
+            .filter(
+              (item) =>
+                item.category === fallbackProduct.category &&
+                String(item.id) !== String(fallbackProduct.id)
+            )
+            .slice(0, 4)
+        )
+      }
+    } finally {
+      if (isMounted) setLoading(false)
+    }
+  }
+
+  fetchProduct()
+
+  return () => {
+    isMounted = false
+  }
+}, [id])
 
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist()
 
-  const product = products.find(
-    (item) => item.id === Number(id)
-  )
 
+if (loading) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-vendora-bg">
+      <div className="text-center">
+        <div className="w-10 h-10 border-4 border-vendora-purple border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+        <p className="text-vendora-muted">
+          Loading product details...
+        </p>
+      </div>
+    </div>
+  )
+}
   if (!product) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
@@ -61,11 +157,7 @@ function ProductDetailsPage() {
   const productImages = product.images || [product.image]
   const currentImage = productImages[selectedImage] || product.image
 
-  const relatedProducts = products.filter(
-    (item) =>
-      item.category === product.category &&
-      item.id !== product.id
-  ).slice(0, 4)
+
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href)
@@ -160,7 +252,7 @@ function ProductDetailsPage() {
               </h2>
 
               <p className="text-vendora-muted leading-relaxed">
-                {product.description}
+                {product.description || 'No description has been provided for this product yet.'}
               </p>
             </div>
 

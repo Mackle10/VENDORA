@@ -1,10 +1,34 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import ProductCard from './ProductCard'
-import products from '../../data/products'
+import { useState, useEffect } from 'react'
+import sampleProducts from '../../data/products'
+import { getAllProducts } from '../../services/productService'
 
 
 function FeaturedProducts() {
+  const [featuredProducts, setFeaturedProducts] = useState(
+  sampleProducts.slice(0, 4)
+)
+const [loading, setLoading] = useState(true)
+
+useEffect(() => {
+  const fetchFeaturedProducts = async () => {
+    try {
+      const firestoreProducts = await getAllProducts()
+
+      if (firestoreProducts.length > 0) {
+        setFeaturedProducts(firestoreProducts.slice(0, 4))
+      }
+    } catch (error) {
+      console.error('Error loading featured products:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  fetchFeaturedProducts()
+}, [])
   return (
     <section className="py-16">
       <div className="max-w-7xl mx-auto px-6">
@@ -34,8 +58,14 @@ function FeaturedProducts() {
         </div>
 
         {/* Products Grid */}
+{loading && (
+  <p className="text-sm text-vendora-muted mb-4">
+    Loading featured products...
+  </p>
+)}
+
 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-  {products.slice(0, 4).map((product) => (
+  {featuredProducts.map((product) => (
     <ProductCard key={product.id} product={product} />
   ))}
 </div>

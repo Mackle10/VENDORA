@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, ArrowUpDown } from 'lucide-react'
 import Navbar from '../../components/layout/Navbar'
@@ -6,6 +6,7 @@ import CategoryNav from '../../components/layout/CategoryNav'
 import Footer from '../../components/layout/Footer'
 import ProductCard from '../../components/products/ProductCard'
 import products from '../../data/products'
+import { getAllProducts } from '../../services/productService'
 
 const categories = [
   'All Categories',
@@ -20,6 +21,30 @@ const categories = [
 
 function ProductsPage() {
   const [searchParams] = useSearchParams()
+  // Marketplace products
+const [allProducts, setAllProducts] = useState(products)
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState('')
+
+// Load products from Firestore
+useEffect(() => {
+  const fetchProducts = async () => {
+    try {
+      const firestoreProducts = await getAllProducts()
+
+      if (firestoreProducts.length > 0) {
+        setAllProducts(firestoreProducts)
+      }
+    } catch (err) {
+      console.error('Error loading products:', err)
+      setError('Unable to load the latest products.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  fetchProducts()
+}, [])
 
   const [search, setSearch] = useState(
     searchParams.get('search') || ''
@@ -30,7 +55,7 @@ function ProductsPage() {
   const [maxPrice, setMaxPrice] = useState('')
   const [sort, setSort] = useState('newest')
 
-  const filteredProducts = products
+  const filteredProducts = allProducts
     .filter((product) => {
       const matchesSearch =
         product.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -240,6 +265,17 @@ function ProductsPage() {
             </div>
 
             {/* Product Grid */}
+            {loading && (
+  <p className="text-sm text-vendora-muted mb-4">
+    Loading latest marketplace listings...
+  </p>
+)}
+
+{error && (
+  <div className="bg-red-50 text-red-600 rounded-xl p-4 mb-4 text-sm">
+    {error} Showing available sample products instead.
+  </div>
+)}
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredProducts.map((product) => (

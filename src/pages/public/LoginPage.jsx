@@ -2,9 +2,39 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { loginUser, loginWithGoogle } from '../../services/authService'
+import { doc, getDoc } from 'firebase/firestore'
+import { db } from '../../services/firebase'
 
 function LoginPage() {
   const navigate = useNavigate()
+  const redirectUser = async (user) => {
+  const userDoc = await getDoc(doc(db, 'users', user.uid))
+
+  if (!userDoc.exists()) {
+    setError('Your account profile could not be found.')
+    return
+  }
+
+  const profile = userDoc.data()
+
+  if (profile.role === 'admin') {
+    navigate('/admin')
+  } else if (profile.role === 'customer') {
+    navigate('/customer')
+  } else if (
+    profile.role === 'seller' &&
+    profile.sellerType === 'individual'
+  ) {
+    navigate('/seller/individual')
+  } else if (
+    profile.role === 'seller' &&
+    profile.sellerType === 'business'
+  ) {
+    navigate('/seller/business')
+  } else {
+    setError('Your account type is not recognised.')
+  }
+}
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -19,9 +49,9 @@ function LoginPage() {
     try {
       setLoading(true)
 
-      await loginUser(email, password)
+      const user = await loginUser(email, password)
 
-      navigate('/')
+await redirectUser(user)
     } catch (err) {
       if (
         err.code === 'auth/invalid-credential' ||
@@ -44,9 +74,9 @@ function LoginPage() {
       setLoading(true)
       setError('')
 
-      await loginWithGoogle()
+      const user = await loginWithGoogle()
 
-      navigate('/')
+await redirectUser(user)
     } catch (err) {
       console.error(err)
       setError('Google sign-in failed. Please try again.')
