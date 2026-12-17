@@ -154,8 +154,18 @@ if (loading) {
     }
   }
 
-  const productImages = product.images || [product.image]
-  const currentImage = productImages[selectedImage] || product.image
+  const productImages =
+  Array.isArray(product.images) && product.images.length > 0
+    ? product.images
+        .map((image) =>
+          typeof image === 'string' ? image : image.url
+        )
+        .filter(Boolean)
+    : product.image
+      ? [product.image]
+      : []
+
+const currentImage = productImages[selectedImage] || product.image
 
 
 

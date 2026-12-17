@@ -1,11 +1,19 @@
-import { useState, useEffect, useContext } from 'react'
+import { useState, useEffect, useContext, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Save } from 'lucide-react'
+import {
+  ArrowLeft,
+  Save,
+  Upload,
+  X,
+  ImagePlus,
+  Star,
+} from 'lucide-react'
 import { AuthContext } from '../../context/AuthContext'
 import {
   getProductById,
   updateProduct,
 } from '../../services/productService'
+import { uploadProductImages } from '../../services/cloudinaryService'
 
 function EditProductPage() {
   const { id } = useParams()
@@ -21,6 +29,18 @@ function EditProductPage() {
     image: '',
     description: '',
   })
+  const [existingImages, setExistingImages] = useState([])
+  const [newImageFiles, setNewImageFiles] = useState([])
+  const [newImagePreviews, setNewImagePreviews] = useState([])
+  const [mainImageIndex, setMainImageIndex] = useState(0)
+
+  const fileInputRef = useRef(null)
+  const previewUrlsRef = useRef([])
+  useEffect(() => {
+  return () => {
+    previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url))
+  }
+}, [])
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -53,6 +73,27 @@ function EditProductPage() {
           image: product.image || '',
           description: product.description || '',
         })
+        const savedImages =
+  Array.isArray(product.images) && product.images.length > 0
+    ? product.images.map((image) =>
+        typeof image === 'string'
+          ? { url: image, publicId: null }
+          : image
+      )
+    : product.image
+      ? [{
+          url: product.image,
+          publicId: product.imagePublicId || null,
+        }]
+      : []
+
+setExistingImages(savedImages)
+
+const primaryIndex = savedImages.findIndex(
+  (image) => image.url === product.image
+)
+
+setMainImageIndex(primaryIndex >= 0 ? primaryIndex : 0)
       } catch (err) {
         console.error('Error loading product:', err)
         setError('Unable to load this product.')
@@ -74,7 +115,106 @@ function EditProductPage() {
       [name]: value,
     }))
   }
+  const handleImageSelect = (event) => {
+  const selectedFiles = Array.from(event.target.files || [])
 
+  if (!selectedFiles.length) return
+
+  const allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  ]
+
+  for (const file of selectedFiles) {
+    if (!allowedTypes.includes(file.type)) {
+      alert('Only JPG, PNG and WEBP images are allowed.')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert(`${file.name} exceeds the 5MB limit.`)
+      event.target.value = ''
+      return
+    }
+  }
+
+  const totalImages =
+    existingImages.length + newImageFiles.length + selectedFiles.length
+
+  if (totalImages > 5) {
+    alert('You can only have a maximum of 5 product images.')
+    event.target.value = ''
+    return
+  }
+
+  const previews = selectedFiles.map((file) =>
+    URL.createObjectURL(file)
+  )
+
+  previewUrlsRef.current.push(...previews)
+
+  setNewImageFiles((previous) => [...previous, ...selectedFiles])
+  setNewImagePreviews((previous) => [...previous, ...previews])
+
+  event.target.value = ''
+}
+
+const handleRemoveExistingImage = (index) => {
+  setExistingImages((previous) =>
+    previous.filter((_, imageIndex) => imageIndex !== index)
+  )
+
+  setMainImageIndex((previous) => {
+    if (index === previous) return 0
+    if (index < previous) return previous - 1
+    return previous
+  })
+}
+
+const handleRemoveNewImage = (index) => {
+  const previewUrl = newImagePreviews[index]
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl)
+
+    previewUrlsRef.current = previewUrlsRef.current.filter(
+      (url) => url !== previewUrl
+    )
+  }
+
+  setNewImageFiles((previous) =>
+    previous.filter((_, imageIndex) => imageIndex !== index)
+  )
+
+  setNewImagePreviews((previous) =>
+    previous.filter((_, imageIndex) => imageIndex !== index)
+  )
+
+  const removedIndex = existingImages.length + index
+
+  setMainImageIndex((previous) => {
+    if (removedIndex === previous) return 0
+    if (removedIndex < previous) return previous - 1
+    return previous
+  })
+}
+
+const handleSetMainImage = (index) => {
+  setMainImageIndex(index)
+}
+
+const allImages = [
+  ...existingImages.map((image) => ({
+    url: image.url,
+    isNew: false,
+  })),
+  ...newImagePreviews.map((url) => ({
+    url,
+    isNew: true,
+  })),
+]
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
@@ -92,11 +232,26 @@ function EditProductPage() {
     try {
       setSaving(true)
 
-      await updateProduct(id, {
-        ...formData,
-        name: formData.name.trim(),
-        price: Number(formData.price),
-      })
+      const uploadedImages = newImageFiles.length
+  ? await uploadProductImages(newImageFiles)
+  : []
+
+const finalImages = [
+  ...existingImages,
+  ...uploadedImages,
+]
+
+const selectedMainImage =
+  finalImages[mainImageIndex] || finalImages[0] || null
+
+await updateProduct(id, {
+  ...formData,
+  name: formData.name.trim(),
+  price: Number(formData.price),
+  images: finalImages,
+  image: selectedMainImage?.url || '',
+  imagePublicId: selectedMainImage?.publicId || null,
+})
 
       navigate('/seller/products')
     } catch (err) {
@@ -230,19 +385,97 @@ function EditProductPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium">
-                Product Image URL
-              </label>
-              <input
-                type="url"
-                name="image"
-                value={formData.image}
-                onChange={handleChange}
-                required
-                className="w-full rounded-lg border border-[#E8EAF0] p-3 outline-none focus:border-[#5425B5]"
-              />
-            </div>
+  <div className="flex items-center justify-between mb-3">
+    <label className="block text-sm font-medium text-gray-700">
+      Product Images
+    </label>
 
+    <span className="text-xs text-gray-500">
+      {allImages.length}/5 images
+    </span>
+  </div>
+
+  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+    {allImages.map((image, index) => (
+      <div
+        key={`${image.url}-${index}`}
+        className={`relative rounded-xl overflow-hidden border-2 ${
+          mainImageIndex === index
+            ? 'border-purple-600'
+            : 'border-gray-200'
+        }`}
+      >
+        <img
+          src={image.url}
+          alt={`Product ${index + 1}`}
+          className="w-full h-32 object-cover"
+        />
+
+        {mainImageIndex === index && (
+          <span className="absolute top-2 left-2 bg-purple-600 text-white text-xs px-2 py-1 rounded-full">
+            Main Image
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={() => handleSetMainImage(index)}
+          className="absolute bottom-2 left-2 bg-white p-2 rounded-full shadow"
+          title="Set as main image"
+        >
+          <Star
+            size={16}
+            className={
+              mainImageIndex === index
+                ? 'text-orange-500 fill-orange-500'
+                : 'text-gray-500'
+            }
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            image.isNew
+              ? handleRemoveNewImage(
+                  index - existingImages.length
+                )
+              : handleRemoveExistingImage(index)
+          }
+          className="absolute top-2 right-2 bg-white text-red-500 p-1.5 rounded-full shadow"
+          title="Remove image"
+        >
+          <X size={16} />
+        </button>
+      </div>
+    ))}
+
+    {allImages.length < 5 && (
+      <button
+        type="button"
+        onClick={() => fileInputRef.current?.click()}
+        className="h-32 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center gap-2 text-gray-500 hover:border-purple-500 hover:text-purple-600 transition"
+      >
+        <ImagePlus size={26} />
+        <span className="text-sm font-medium">Add Image</span>
+      </button>
+    )}
+  </div>
+
+  <input
+    ref={fileInputRef}
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    multiple
+    onChange={handleImageSelect}
+    className="hidden"
+  />
+
+  <p className="text-xs text-gray-500 mt-3">
+    JPG, PNG or WEBP. Maximum 5 images, 5MB each.
+    Click the star to select your main image.
+  </p>
+</div>
             <div>
               <label className="mb-2 block text-sm font-medium">
                 Description

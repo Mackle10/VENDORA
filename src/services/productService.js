@@ -100,6 +100,22 @@ export const updateProduct = async (productId, updatedData) => {
   })
 }
 
+// UPDATE PRODUCT STATUS
+export const updateProductStatus = async (productId, status) => {
+  const allowedStatuses = ['active', 'paused', 'sold', 'draft']
+
+  if (!allowedStatuses.includes(status)) {
+    throw new Error('Invalid product status.')
+  }
+
+  const productRef = doc(db, 'products', productId)
+
+  await updateDoc(productRef, {
+    status,
+    updatedAt: serverTimestamp(),
+  })
+}
+
 // DELETE PRODUCT
 export const deleteProduct = async (productId) => {
   const productRef = doc(db, 'products', productId)
